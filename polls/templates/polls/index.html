@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AI 升學顧問</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        textarea,
+        input {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+        }
+
+        .result-box {
+            background-color: #e8f4f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 5px solid #007bff;
+        }
+
+        /* 處理 Markdown 的簡單樣式 (如果沒裝 markdown filter) */
+        .result-box pre {
+            white-space: pre-wrap;
+            font-family: inherit;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            font-size: 0.9em;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🎓 AI 升學選課顧問系統</h1>
+    <p>輸入你的修課紀錄與成績，讓 AI 給你專業建議。</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>已修習過的課程 (例如：物理、微積分、Python入門)：</label>
+            <textarea name="courses" rows="3" required placeholder="請列出你有興趣或修過的課..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>成績概況或強項 (例如：數學 90分，但英文不好)：</label>
+            <input type="text" name="grades" required placeholder="你的成績狀況...">
+        </div>
+
+        <button type="submit" style="padding: 10px 20px; cursor: pointer;">取得分析建議</button>
+    </form>
+
+    {% if advice %}
+    <div class="result-box">
+        <h3>🤖 顧問建議：</h3>
+        <pre>{{ advice }}</pre>
+    </div>
+    {% endif %}
+
+    <hr>
+
+    <h3>📋 諮詢紀錄 (Database: CSV)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th width="15%">時間</th>
+                <th width="20%">修課背景</th>
+                <th width="20%">成績狀況</th>
+                <th width="45%">AI 建議</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in history %}
+            <tr>
+                <td>{{ row.0 }}</td>
+                <td>{{ row.1 }}</td>
+                <td>{{ row.2 }}</td>
+                <td><small>{{ row.3|truncatechars:100 }}</small></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+
+</html>
